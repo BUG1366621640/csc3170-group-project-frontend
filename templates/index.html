@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Warehouse Control Frontend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">WH</div>
+        <div>
+          <div class="eyebrow">CSC3170 Project</div>
+          <h1>Warehouse Frontend</h1>
+        </div>
+      </div>
+
+      <p class="sidebar-copy">一个直接对接后端 API 的仓库管理界面，覆盖供应商、产品、货位、库存、机器人和订单。</p>
+
+      <div class="sidebar-card">
+        <span class="label">Backend</span>
+        <strong>{{ backend_url }}</strong>
+        <span class="muted">通过本地代理访问 /api</span>
+      </div>
+
+      <nav class="nav-list">
+        <a href="#overview">Overview</a>
+        <a href="#operations">Operations</a>
+        <a href="#browser">Data Browser</a>
+        <a href="#activity">Activity</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <section class="hero" id="overview">
+        <div>
+          <span class="pill">Live Warehouse UI</span>
+          <h2>让后端数据直接变成可操作的前端面板。</h2>
+          <p>支持浏览、筛选和管理核心资源，并提供库存、入库、出库和订单动作的快捷表单。</p>
+        </div>
+        <div class="hero-grid" id="stats-grid"></div>
+      </section>
+
+      <section class="panel" id="operations">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Quick Actions</span>
+            <h3>常用操作</h3>
+          </div>
+          <button class="ghost" id="refresh-all">Refresh All</button>
+        </div>
+
+        <div class="operations-grid">
+          <form class="card form-card" data-action="supplier-create">
+            <h4>Create Supplier</h4>
+            <div class="field-grid">
+              <label>SupplierID<input name="SupplierID" placeholder="S002" required></label>
+              <label>Name<input name="Name" placeholder="Acme Corp" required></label>
+              <label>Phone<input name="Phone" placeholder="555-123-4567"></label>
+              <label>City<input name="City" placeholder="Shanghai"></label>
+            </div>
+            <button type="submit">Create</button>
+          </form>
+
+          <form class="card form-card" data-action="product-create">
+            <h4>Create Product</h4>
+            <div class="field-grid">
+              <label>SKU<input name="SKU" placeholder="P002" required></label>
+              <label>Name<input name="Name" placeholder="Mouse" required></label>
+              <label>Category<input name="Category" placeholder="Electronics"></label>
+              <label>UnitWeight<input name="UnitWeight" type="number" step="0.01" placeholder="0.2"></label>
+              <label>SupplierID<input name="SupplierID" placeholder="S001"></label>
+            </div>
+            <button type="submit">Create</button>
+          </form>
+
+          <form class="card form-card" data-action="bin-create">
+            <h4>Create Bin</h4>
+            <div class="field-grid">
+              <label>BinID<input name="BinID" placeholder="BIN-B02" required></label>
+              <label>Zone<input name="Zone" placeholder="B"></label>
+              <label>MaxCapacity<input name="MaxCapacity" type="number" step="0.01" placeholder="1500"></label>
+            </div>
+            <button type="submit">Create</button>
+          </form>
+
+          <form class="card form-card" data-action="robot-create">
+            <h4>Create Robot</h4>
+            <div class="field-grid">
+              <label>RobotID<input name="RobotID" placeholder="R002" required></label>
+              <label>Model<input name="Model" placeholder="AGV-200"></label>
+              <label>Status<input name="CurrentStatus" placeholder="Idle"></label>
+            </div>
+            <button type="submit">Create</button>
+          </form>
+
+          <form class="card form-card" data-action="inventory-set">
+            <h4>Set Inventory</h4>
+            <div class="field-grid">
+              <label>SKU<input name="SKU" placeholder="P001" required></label>
+              <label>BinID<input name="BinID" placeholder="BIN-A01" required></label>
+              <label>Quantity<input name="Quantity" type="number" min="0" step="1" placeholder="30" required></label>
+            </div>
+            <button type="submit">Update</button>
+          </form>
+
+          <form class="card form-card" data-action="inventory-move">
+            <h4>Move Inventory</h4>
+            <div class="field-grid">
+              <label>SKU<input name="SKU" placeholder="P001" required></label>
+              <label>FromBin<input name="FromBin" placeholder="BIN-A01" required></label>
+              <label>ToBin<input name="ToBin" placeholder="BIN-B02" required></label>
+              <label>Quantity<input name="Quantity" type="number" min="0" step="1" placeholder="10" required></label>
+            </div>
+            <button type="submit">Move</button>
+          </form>
+
+          <form class="card form-card" data-action="order-create">
+            <h4>Create Order</h4>
+            <div class="field-grid">
+              <label>CustomerID<input name="CustomerID" placeholder="C001" required></label>
+              <label class="span-2">Items JSON<textarea name="Items" rows="4" placeholder='[{"SKU":"P001","Quantity":2}]' required></textarea></label>
+            </div>
+            <button type="submit">Create</button>
+          </form>
+
+          <form class="card form-card" data-action="inventory-flow">
+            <h4>Inbound / Outbound</h4>
+            <div class="field-grid">
+              <label>Type<select name="mode"><option value="inbound">Inbound</option><option value="outbound">Outbound</option></select></label>
+              <label>SKU<input name="SKU" placeholder="P001" required></label>
+              <label>BinID<input name="BinID" placeholder="BIN-A01" required></label>
+              <label>Quantity<input name="Quantity" type="number" min="0" step="1" placeholder="5" required></label>
+            </div>
+            <button type="submit">Run</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel" id="browser">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Data Browser</span>
+            <h3>资源浏览与筛选</h3>
+          </div>
+          <div class="browser-controls">
+            <select id="resource-select"></select>
+            <div id="filter-bar" class="filter-bar"></div>
+            <button class="ghost" id="refresh-resource">Refresh</button>
+          </div>
+        </div>
+        <div class="browser-layout">
+          <div class="table-wrap">
+            <table>
+              <thead id="table-head"></thead>
+              <tbody id="table-body"></tbody>
+            </table>
+          </div>
+          <aside class="detail-card">
+            <span class="label">Selected Row</span>
+            <pre id="detail-view">Click a row to inspect JSON.</pre>
+          </aside>
+        </div>
+      </section>
+
+      <section class="panel" id="record-actions">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Record Actions</span>
+            <h3>选中记录编辑</h3>
+          </div>
+        </div>
+
+        <div class="record-layout">
+          <form class="card form-card" id="record-editor">
+            <h4>Update Selected Record</h4>
+            <p class="muted" id="record-editor-hint">先在表格里选择一条记录。</p>
+            <div class="field-grid" id="record-editor-fields"></div>
+            <div class="action-row">
+              <button type="submit">Update</button>
+              <button type="button" class="ghost danger" id="record-delete">Delete</button>
+            </div>
+          </form>
+
+          <div class="card form-card" id="order-actions">
+            <h4>Order Actions</h4>
+            <p class="muted" id="order-actions-hint">选择订单后可执行 submit / cancel / delete。</p>
+            <div class="action-row">
+              <button type="button" id="order-submit">Submit</button>
+              <button type="button" id="order-cancel">Cancel</button>
+              <button type="button" class="ghost danger" id="order-delete">Delete</button>
+            </div>
+
+            <div class="divider"></div>
+
+            <h4>Add Order Item</h4>
+            <div class="field-grid compact-grid">
+              <label>SKU<input name="orderItemSKU" placeholder="P001"></label>
+              <label>Quantity<input name="orderItemQuantity" type="number" min="1" step="1" placeholder="2"></label>
+            </div>
+            <div class="action-row">
+              <button type="button" id="order-item-add">Add Item</button>
+              <button type="button" class="ghost" id="order-item-upsert">Update Item</button>
+              <button type="button" class="ghost danger" id="order-item-delete">Delete Item</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="activity">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Activity</span>
+            <h3>请求状态</h3>
+          </div>
+        </div>
+        <div class="activity-log" id="activity-log"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
