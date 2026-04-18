@@ -142,6 +142,36 @@
         </div>
       </section>
 
+      <section class="panel" id="llm">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">LLM Query</span>
+            <h3>自然语言生成 SQL</h3>
+          </div>
+        </div>
+
+        <div class="llm-layout">
+          <form class="card form-card" id="llm-query-form">
+            <h4>Generate Read-Only SQL</h4>
+            <p class="muted">输入仓库相关自然语言，后端会返回只读 SQL 和字段列表。</p>
+            <div class="field-grid llm-grid">
+              <label class="span-2">Prompt<textarea id="llm-prompt" rows="6" placeholder="例如：列出上海的所有供应商" required></textarea></label>
+            </div>
+            <div class="action-row">
+              <button type="submit">Generate</button>
+              <button type="button" class="ghost" id="llm-example-suppliers">Example: Suppliers</button>
+              <button type="button" class="ghost" id="llm-example-inventory">Example: Inventory</button>
+            </div>
+          </form>
+
+          <aside class="card form-card">
+            <h4>LLM Result</h4>
+            <div class="llm-result-meta" id="llm-result-meta">No query generated yet.</div>
+            <pre id="llm-result">Submit a prompt to see the generated JSON here.</pre>
+          </aside>
+        </div>
+      </section>
+
       <section class="panel" id="browser">
         <div class="panel-head">
           <div>

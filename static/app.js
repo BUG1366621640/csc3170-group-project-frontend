@@ -92,6 +92,12 @@ const elements = {
   orderItemAdd: document.getElementById('order-item-add'),
   orderItemUpsert: document.getElementById('order-item-upsert'),
   orderItemDelete: document.getElementById('order-item-delete'),
+  llmQueryForm: document.getElementById('llm-query-form'),
+  llmPrompt: document.getElementById('llm-prompt'),
+  llmResultMeta: document.getElementById('llm-result-meta'),
+  llmResult: document.getElementById('llm-result'),
+  llmExampleSuppliers: document.getElementById('llm-example-suppliers'),
+  llmExampleInventory: document.getElementById('llm-example-inventory'),
 };
 
 function logMessage(message, ok = true) {
@@ -207,6 +213,18 @@ function renderTableNotice(message) {
   const config = resourceConfigs[state.selectedResource];
   elements.tableHead.innerHTML = `<tr>${config.columns.map((column) => `<th>${column}</th>`).join('')}</tr>`;
   elements.tableBody.innerHTML = `<tr><td colspan="${config.columns.length}">${escapeHtml(message)}</td></tr>`;
+}
+
+function renderLlmResult(payload) {
+  if (!payload) {
+    elements.llmResultMeta.textContent = 'No query generated yet.';
+    elements.llmResult.textContent = 'Submit a prompt to see the generated JSON here.';
+    return;
+  }
+
+  const status = payload.valid_request ? 'Valid request' : 'Rejected request';
+  elements.llmResultMeta.textContent = `${status} · ${payload.fields.length} field(s)`;
+  elements.llmResult.textContent = JSON.stringify(payload, null, 2);
 }
 
 function clearRecordEditor(message) {
@@ -536,6 +554,28 @@ async function upsertOrderItem(mode) {
   }
 }
 
+async function handleLlmSubmit(event) {
+  event.preventDefault();
+  const prompt = elements.llmPrompt.value.trim();
+  if (!prompt) {
+    logMessage('请输入一个仓库相关的自然语言问题。', false);
+    return;
+  }
+
+  try {
+    const result = await mutate('/llm/query', 'POST', { prompt });
+    renderLlmResult(result);
+    if (!result.valid_request) {
+      logMessage('LLM 拒绝了这个请求，因为它不是只读仓库查询。', false);
+      return;
+    }
+    logMessage('LLM query generated successfully.');
+  } catch (error) {
+    renderLlmResult(null);
+    logMessage(error.message, false);
+  }
+}
+
 function wireForms() {
   document.querySelectorAll('.form-card').forEach((form) => {
     if (form.id !== 'record-editor') {
@@ -600,6 +640,16 @@ function wireBrowserControls() {
   elements.orderItemAdd.addEventListener('click', () => upsertOrderItem('add'));
   elements.orderItemUpsert.addEventListener('click', () => upsertOrderItem('update'));
   elements.orderItemDelete.addEventListener('click', deleteOrderItem);
+
+  elements.llmQueryForm.addEventListener('submit', handleLlmSubmit);
+  elements.llmExampleSuppliers.addEventListener('click', () => {
+    elements.llmPrompt.value = '列出上海的所有供应商';
+    elements.llmPrompt.focus();
+  });
+  elements.llmExampleInventory.addEventListener('click', () => {
+    elements.llmPrompt.value = '统计 SKU P001 的总库存数量';
+    elements.llmPrompt.focus();
+  });
 }
 
 async function boot() {
@@ -607,6 +657,7 @@ async function boot() {
   renderFilters();
   renderRecordEditor();
   renderOrderActions();
+  renderLlmResult(null);
   wireForms();
   wireBrowserControls();
   elements.detailView.textContent = 'Select a row to inspect JSON.';
